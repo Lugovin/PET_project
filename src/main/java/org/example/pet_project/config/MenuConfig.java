@@ -19,6 +19,7 @@ public class MenuConfig {
     public static final String CB_ABOUT = "ABOUT";
     public static final String CB_ALL_CURRENCIES = "ALL_CURR";
     public static final String CB_BACK = "BACK";
+    public static final String CB_SERVER_STATUS = "SERVER_STATUS";
 
 
     // Тексты сообщений

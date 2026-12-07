@@ -52,39 +52,31 @@ public class CallbackQueryHandler {
                     userSessionService.setUserState(chatId, UserState.MAIN_MENU);
                     result.setAction(CallbackResult.CallbackAction.SHOW_MAIN_MENU); // ← ИСПРАВЛЕНО
                     break;
-
                 case MenuConfig.CB_CURRENCY_MENU:
                     userSessionService.setUserState(chatId, UserState.CURRENCY_SELECTION);
                     result.setAction(CallbackResult.CallbackAction.SHOW_CURRENCY_MENU); // ← ИСПРАВЛЕНО
                     break;
-
                 case MenuConfig.CB_CLIMAT_MENU:
                     userSessionService.setUserState(chatId, UserState.CLIMAT_MENU);
                     result.setAction(CallbackResult.CallbackAction.SHOW_CLIMATE_MENU); // ← ИСПРАВЛЕНО
                     break;
-
                 case MenuConfig.CB_ALL_CURRENCIES:
                     userSessionService.setUserState(chatId, UserState.ALL_CURRENCIES);
                     result.setAction(CallbackResult.CallbackAction.SHOW_ALL_CURRENCIES); // ← ИСПРАВЛЕНО
                     break;
-
                 case MenuConfig.CB_SETTINGS:
                     userSessionService.setUserState(chatId, UserState.SETTINGS);
                     result.setAction(CallbackResult.CallbackAction.SHOW_SETTINGS_MENU); // ← ИСПРАВЛЕНО
                     break;
-
                 case MenuConfig.CB_HELP:
                     userSessionService.setUserState(chatId, UserState.HELP);
                     result.setAction(CallbackResult.CallbackAction.SHOW_HELP_MENU); // ← ИСПРАВЛЕНО
                     break;
-
                 case MenuConfig.CB_ABOUT:
                     result.setAction(CallbackResult.CallbackAction.SHOW_ABOUT_MENU); // ← ИСПРАВЛЕНО
                     break;
-
                 case MenuConfig.CB_BACK:
                     UserState newState = userSessionService.getUserState(chatId);
-
                     switch (newState) {
                         case MAIN_MENU:
                             result.setAction(CallbackResult.CallbackAction.SHOW_MAIN_MENU); // ← ИСПРАВЛЕНО
@@ -99,17 +91,17 @@ public class CallbackQueryHandler {
                             result.setAction(CallbackResult.CallbackAction.SHOW_MAIN_MENU); // ← ИСПРАВЛЕНО
                     }
                     break;
-
                 case "Climate":
                     result.setAction(CallbackResult.CallbackAction.SHOW_ESP32_CLIMATE);
                     break;
-
                 case "Room1":
                     result.setSensorAction(CallbackResult.CallbackAction.SHOW_ESP32_CLIMATE_ROOM, "room1");
                     break;
-
                 case "Room2":
                     result.setSensorAction(CallbackResult.CallbackAction.SHOW_ESP32_CLIMATE_ROOM, "room2");
+                    break;
+                case MenuConfig.CB_SERVER_STATUS:
+                    result.setAction(CallbackResult.CallbackAction.SHOW_SERVER_STATUS); // ← ИСПРАВЛЕНО
                     break;
             }
         }
@@ -152,7 +144,8 @@ public class CallbackQueryHandler {
             SHOW_ARDUINO_CONNECT_STATUS,
             SHOW_ARDUINO_RESPONSE_RELAY,
             SHOW_ESP32_CLIMATE,
-            SHOW_ESP32_CLIMATE_ROOM
+            SHOW_ESP32_CLIMATE_ROOM,
+            SHOW_SERVER_STATUS
         }
 
         // Геттеры и сеттеры

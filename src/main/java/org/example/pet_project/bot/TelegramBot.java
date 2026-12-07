@@ -4,7 +4,10 @@ package org.example.pet_project.bot;
 
 import org.example.pet_project.bot.handler.CallbackQueryHandler;
 import org.example.pet_project.bot.handler.MessageHandler;
+import org.example.pet_project.builder.InlineKeyboardBuilder;
+import org.example.pet_project.builder.MessageBuilder;
 import org.example.pet_project.config.BotProperties;
+import org.example.pet_project.config.MenuConfig;
 import org.example.pet_project.models.UserState;
 import org.example.pet_project.services.ESP32Service;
 import org.example.pet_project.services.MenuService;
@@ -98,7 +101,6 @@ public class TelegramBot extends TelegramLongPollingBot {
             case MAIN_MENU:
                 sendMenu(menuService.createMainMenu(chatId), chatId);
                 break;
-
             case CURRENCY_SELECTION:
                 if (messageText.matches("[A-Za-z]{3}")) {
                     // Пользователь ввел код валюты
@@ -108,7 +110,6 @@ public class TelegramBot extends TelegramLongPollingBot {
                     sendMenu(menuService.createCurrencyMenu(chatId), chatId);
                 }
                 break;
-
             case VIEWING_CURRENCY:
                 // Пользователь выбрал валюту через ввод
                 String currencyCode = messageHandler.getSelectedCurrency(chatId);
@@ -118,20 +119,15 @@ public class TelegramBot extends TelegramLongPollingBot {
                     sendMenu(menuService.createCurrencyMenu(chatId), chatId);
                 }
                 break;
-
             case SETTINGS:
                 sendMenu(menuService.createSettingsMenu(chatId), chatId);
                 break;
-
             case HELP:
                 sendMenu(menuService.createHelpMenu(chatId), chatId);
                 break;
-
             case CLIMAT_MENU:
                 sendMenu(menuService.createClimateMenu(chatId), chatId);
                 break;
-
-
             default:
                 sendMenu(menuService.createMainMenu(chatId), chatId);
         }
@@ -170,40 +166,34 @@ public class TelegramBot extends TelegramLongPollingBot {
             case SHOW_MAIN_MENU:
                 sendMenu(menuService.createMainMenu(chatId), chatId);
                 break;
-
             case SHOW_CURRENCY_MENU:
                 sendMenu(menuService.createCurrencyMenu(chatId), chatId);
                 break;
-
             case SHOW_CLIMATE_MENU:
                 sendMenu(menuService.createClimateMenu(chatId), chatId);
                 break;
-
             case SHOW_CURRENCY_RATE:
                 showCurrencyRate(chatId, result.getCurrencyCode());
                 break;
-
             case SHOW_SETTINGS_MENU:
                 sendMenu(menuService.createSettingsMenu(chatId), chatId);
                 break;
-
             case SHOW_HELP_MENU:
                 sendMenu(menuService.createHelpMenu(chatId), chatId);
                 break;
-
             case SHOW_ABOUT_MENU:
                 execute(menuService.createAboutMenu(chatId));
                 break;
-
             case SHOW_ESP32_CLIMATE:
                 showArduinoStatusResponce(chatId, esp32Service.getAllSensorsData());
                 break;
-
             case SHOW_ESP32_CLIMATE_ROOM:
                 showESP32SensorResponce(chatId, CallbackQueryHandler.CallbackResult.getSensorId());
                 break;
+            case SHOW_SERVER_STATUS:
+                showServerStatus(chatId);
+                break;
         }
-
         // Отправляем ответ на callback (убирает "часики" у кнопки)
         sendAnswerCallbackQuery(callbackQuery.getId());
     }
@@ -233,7 +223,6 @@ public class TelegramBot extends TelegramLongPollingBot {
         }
     }
 
-
     private void showArduinoStatusResponce(long chatId, String responce) {
         try {
             execute(menuService.createArduinoAnswerMenu(chatId, responce));
@@ -242,13 +231,26 @@ public class TelegramBot extends TelegramLongPollingBot {
         }
     }
 
-
     private void showESP32SensorResponce(long chatId, String sensorId) {
         try {
             execute(menuService.createArduinoAnswerMenu(chatId, esp32Service.getSensorData(sensorId)));
         } catch (TelegramApiException e) {
             e.printStackTrace();
         }
+    }
+
+    private void showServerStatus(long chatId) throws TelegramApiException {
+        var keyboard = InlineKeyboardBuilder.create()
+                .row()
+                .button("🔄 Обновить", MenuConfig.CB_SERVER_STATUS)
+                .button("🏠 В меню", MenuConfig.CB_MAIN_MENU)
+                .endRow()
+                .build();
+        var message = MessageBuilder.create(chatId)
+                .text("🖥 Статистика сервера пока не подключена")
+                .inlineKeyboard(keyboard)
+                .build();
+        sendMenu(message, chatId);
     }
 
     private void sendMenu(SendMessage menuMessage, long chatId) throws TelegramApiException {
