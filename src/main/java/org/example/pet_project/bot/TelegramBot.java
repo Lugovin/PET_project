@@ -2,6 +2,7 @@ package org.example.pet_project.bot;
 
 
 
+import lombok.RequiredArgsConstructor;
 import org.example.pet_project.bot.handler.CallbackQueryHandler;
 import org.example.pet_project.bot.handler.MessageHandler;
 import org.example.pet_project.builder.InlineKeyboardBuilder;
@@ -9,10 +10,7 @@ import org.example.pet_project.builder.MessageBuilder;
 import org.example.pet_project.config.BotProperties;
 import org.example.pet_project.config.MenuConfig;
 import org.example.pet_project.models.UserState;
-import org.example.pet_project.services.ESP32Service;
-import org.example.pet_project.services.MenuService;
-import org.example.pet_project.services.UserSessionService;
-import org.example.pet_project.services.ValuteService;
+import org.example.pet_project.services.*;
 import org.springframework.stereotype.Component;
 import org.telegram.telegrambots.bots.TelegramLongPollingBot;
 import org.telegram.telegrambots.meta.api.methods.AnswerCallbackQuery;
@@ -28,6 +26,7 @@ import java.util.Timer;
 import java.util.TimerTask;
 
 @Component
+@RequiredArgsConstructor
 public class TelegramBot extends TelegramLongPollingBot {
 
     private final BotProperties botProperties;
@@ -37,22 +36,7 @@ public class TelegramBot extends TelegramLongPollingBot {
     private final CallbackQueryHandler callbackQueryHandler;
     private final UserSessionService userSessionService;
     private final ESP32Service esp32Service;
-
-    public TelegramBot(BotProperties botProperties,
-                       ValuteService valuteService,
-                       MenuService menuService,
-                       MessageHandler messageHandler,
-                       CallbackQueryHandler callbackQueryHandler,
-                       UserSessionService userSessionService,
-                       ESP32Service esp32Service) {
-        this.botProperties = botProperties;
-        this.valuteService = valuteService;
-        this.menuService = menuService;
-        this.messageHandler = messageHandler;
-        this.callbackQueryHandler = callbackQueryHandler;
-        this.userSessionService = userSessionService;
-        this.esp32Service = esp32Service;
-    }
+    private final ServerStatusService serverStatusService;
 
     @Override
     public String getBotUsername() {
@@ -154,13 +138,10 @@ public class TelegramBot extends TelegramLongPollingBot {
     private void handleCallbackQuery(Update update) throws TelegramApiException {
         CallbackQuery callbackQuery = update.getCallbackQuery();
         long chatId = callbackQuery.getMessage().getChatId();
-
         // Удаляем предыдущее меню
         clearPreviousMenu(chatId);
-
         // Обрабатываем callback
         CallbackQueryHandler.CallbackResult result = callbackQueryHandler.handleCallbackQuery(callbackQuery);
-
         // Выполняем действие на основе результата обработки
         switch (result.getAction()) {
             case SHOW_MAIN_MENU:
@@ -247,7 +228,7 @@ public class TelegramBot extends TelegramLongPollingBot {
                 .endRow()
                 .build();
         var message = MessageBuilder.create(chatId)
-                .text("🖥 Статистика сервера пока не подключена")
+                .text(serverStatusService.render())
                 .inlineKeyboard(keyboard)
                 .build();
         sendMenu(message, chatId);

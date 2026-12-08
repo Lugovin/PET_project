@@ -2,6 +2,7 @@ version: "3.9"
 
 services:
   mqtt-broker:
+    build: ../Pet_Project_Mqtt_Broker
     image: pet-mqtt-broker:latest
     container_name: mqtt-broker
     ports:
@@ -13,6 +14,7 @@ services:
       - pet-network
 
   pet-app:
+    build: .
     image: pet-telegram-bot:latest
     container_name: telegram-bot
     ports:
@@ -20,6 +22,8 @@ services:
     environment:
       SPRING_PROFILES_ACTIVE: docker
       TZ: Europe/Moscow
+    volumes:
+      - ../server-status:/opt/server-status:ro
     depends_on:
       - mqtt-broker
     networks:

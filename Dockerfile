@@ -1,6 +1,6 @@
 
 # Этап 1: Сборка приложения
-FROM maven:3.9-eclipse-temurin-17-alpine AS builder
+FROM maven:3.9-eclipse-temurin-25-noble AS builder
 WORKDIR /app
 
 # Копируем только pom.xml для кеширования зависимостей
@@ -12,7 +12,7 @@ COPY src ./src
 RUN mvn clean package -DskipTests
 
 # Этап 2: Запуск приложения
-FROM eclipse-temurin:17-jre-alpine
+FROM eclipse-temurin:25-jre-noble
 WORKDIR /app
 
 # Копируем собранный JAR
